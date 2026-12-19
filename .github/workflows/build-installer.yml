@@ -1,0 +1,48 @@
+name: Build Inno Setup installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Run tests
+        run: dotnet test tests/KorgToYamahaStyConverter.Core.Tests/KorgToYamahaStyConverter.Core.Tests.csproj --nologo
+
+      - name: Publish WPF
+        run: >
+          dotnet publish src/KorgToYamahaStyConverter.Wpf/KorgToYamahaStyConverter.Wpf.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=None -p:DebugSymbols=false
+          -o publish/wpf-win-x64
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Compile installer
+        shell: cmd
+        run: '"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\KorgToYamahaStyConverter.iss'
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: KorgToYamahaStyConverter-Inno-Setup
+          path: publish/KorgToYamahaStyConverter-Inno-Setup.exe
+
+      - name: Publish GitHub Release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          files: publish/KorgToYamahaStyConverter-Inno-Setup.exe
