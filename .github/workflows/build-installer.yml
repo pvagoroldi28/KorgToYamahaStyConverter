@@ -12,21 +12,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 8.0.x
+      - name: Download application
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force publish/wpf-win-x64 | Out-Null
+          Invoke-WebRequest `
+            "https://github.com/pvagoroldi28/KorgToYamahaStyConverter/releases/download/v1.0.0/KorgToYamahaStyConverter.exe" `
+            -OutFile "publish/wpf-win-x64/KorgToYamahaStyConverter.Wpf.exe"
 
-      - name: Run tests
-        run: dotnet test tests/KorgToYamahaStyConverter.Core.Tests/KorgToYamahaStyConverter.Core.Tests.csproj --nologo
-
-      - name: Publish WPF
-        run: >
-          dotnet publish src/KorgToYamahaStyConverter.Wpf/KorgToYamahaStyConverter.Wpf.csproj
-          -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:DebugType=None -p:DebugSymbols=false
-          -o publish/wpf-win-x64
+      - name: Download .NET 8 runtime
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force installer/assets | Out-Null
+          Invoke-WebRequest `
+            "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/8.0.22/windowsdesktop-runtime-8.0.22-win-x64.exe" `
+            -OutFile "installer/assets/windowsdesktop-runtime-8.0.22-win-x64.exe"
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y
