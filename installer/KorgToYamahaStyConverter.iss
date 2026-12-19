@@ -13,7 +13,6 @@ DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\{#AppExeName}
 OutputDir=..\publish
 OutputBaseFilename=KorgToYamahaStyConverter-Inno-Setup
-SetupIconFile=..\src\KorgToYamahaStyConverter.Wpf\app-icon.ico
 Compression=lzma2
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible
