@@ -10,7 +10,13 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Download installer script
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force installer | Out-Null
+          Invoke-WebRequest `
+            "https://raw.githubusercontent.com/pvagoroldi28/KorgToYamahaStyConverter/main/installer/KorgToYamahaStyConverter.iss" `
+            -OutFile "installer/KorgToYamahaStyConverter.iss"
 
       - name: Download application
         shell: pwsh
